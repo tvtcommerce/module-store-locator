@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+
+    <!--
+        Admin grid data source (view/adminhtml/ui_component/tvt_storelocator_store_listing.xml).
+
+        3-layer fix for a custom AbstractCollection-based Magento grid — see the TVTCommerce
+        Extensions-TVT project memory "magento-dataprovider-collectionfactory-gotcha" (applied
+        first in module-admin-audit-log, module-ai-copilot, module-ai-merchandiser, module-topbar)
+        and verified directly against real Magento 2.4.x core source
+        (vendor/magento/framework/View/Element/UiComponent/DataProvider/{DataProvider,
+        CollectionFactory}.php):
+
+        1) Magento\Framework\View\Element\UiComponent\DataProvider\DataProvider has NO "collection"
+           constructor argument — it works over Api\Search\ReportingInterface, not a raw collection.
+        2) Reporting::search() delegates to the shared, singleton CollectionFactory below, which
+           throws "Not registered handle {dataSourceName}" unless this exact data-source name
+           (matching the dataSource name in the listing.xml) is registered in its "collections" array.
+        3) The registered collection must be a dedicated Grid\Collection using Document-typed items
+           (not the real Store model) and must implement SearchResultInterface — see
+           Model/ResourceModel/Store/Grid/Collection.php.
+    -->
+    <virtualType name="TVTCommerce_StoreLocator_StoreDataProvider" type="Magento\Framework\View\Element\UiComponent\DataProvider\DataProvider"/>
+
+    <type name="Magento\Framework\View\Element\UiComponent\DataProvider\CollectionFactory">
+        <arguments>
+            <argument name="collections" xsi:type="array">
+                <item name="tvt_storelocator_store_listing_data_source" xsi:type="string">TVTCommerce\StoreLocator\Model\ResourceModel\Store\Grid\Collection</item>
+            </argument>
+        </arguments>
+    </type>
+
+</config>

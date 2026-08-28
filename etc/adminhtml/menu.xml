@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="TVTCommerce_StoreLocator::root_menu"
+             title="Store Locator"
+             module="TVTCommerce_StoreLocator"
+             sortOrder="67"
+             resource="TVTCommerce_StoreLocator::root"/>
+        <add id="TVTCommerce_StoreLocator::store"
+             title="Stores"
+             module="TVTCommerce_StoreLocator"
+             sortOrder="10"
+             parent="TVTCommerce_StoreLocator::root_menu"
+             action="tvt_storelocator/store/index"
+             resource="TVTCommerce_StoreLocator::store"/>
+        <add id="TVTCommerce_StoreLocator::config_link"
+             title="Settings"
+             module="TVTCommerce_StoreLocator"
+             sortOrder="20"
+             parent="TVTCommerce_StoreLocator::root_menu"
+             action="adminhtml/system_config/edit/section/tvtcommerce_storelocator"
+             resource="TVTCommerce_StoreLocator::config"/>
+    </menu>
+</config>

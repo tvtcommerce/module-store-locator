@@ -1,0 +1,56 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <!--
+            Deliberately NOT redeclaring <tab id="tvtcommerce">...</tab> here — several sibling
+            modules (module-topbar, module-admin-audit-log, module-cookie-consent, etc.) already
+            declare it, and Magento merges <tab> elements across modules by id. This matches the
+            existing sibling modules' convention exactly.
+        -->
+        <section id="tvtcommerce_storelocator" translate="label" type="text" sortOrder="140"
+                 showInDefault="1" showInWebsite="1" showInStore="0">
+            <class>separator-top</class>
+            <label>Store Locator</label>
+            <tab>tvtcommerce</tab>
+            <resource>TVTCommerce_StoreLocator::config</resource>
+
+            <!-- ── General ──
+                 Website scope only (showInStore="0" on the section, group, and every field
+                 below) — a "Find Our Stores" page and its stores are a per-website concept
+                 (different sites/brands under one Magento install can have different store
+                 lists), not something that needs to vary per individual store VIEW (language/
+                 currency) within the same website. -->
+            <group id="general" translate="label" type="text" sortOrder="10"
+                   showInDefault="1" showInWebsite="1" showInStore="0">
+                <label>General Settings</label>
+
+                <field id="enabled" translate="label" type="select" sortOrder="10"
+                       showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Enable Store Locator Page</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Turns the storefront "Find Our Stores" page on/off (Controller/Index/Index.php). The admin grid under TVTCommerce &gt; Store Locator &gt; Stores always stays available regardless of this setting.</comment>
+                </field>
+
+                <field id="page_title" translate="label" type="text" sortOrder="20"
+                       showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Page Title</label>
+                    <comment>Shown as the page heading and browser title. Default: "Find Our Stores".</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+
+                <field id="default_zoom" translate="label comment" type="text" sortOrder="30"
+                       showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Default Map Zoom Level</label>
+                    <comment><![CDATA[Only relevant when the map renders (see README.md — map rendering depends on the self-hosted Leaflet assets being present under view/frontend/web/lib/leaflet). 1 (whole world) to 19 (building level). Default: 13.]]></comment>
+                    <validate>validate-number validate-digits-range-1-19</validate>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

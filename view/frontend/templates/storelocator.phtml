@@ -1,0 +1,71 @@
+<?php
+
+/**
+ * @var \TVTCommerce\StoreLocator\Block\StoreLocator $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+$stores = $block->getStoreCollection();
+?>
+<div class="tvt-storelocator">
+    <div class="tvt-storelocator__layout">
+        <!--
+            Self-hosted Leaflet + OpenStreetMap tiles (view/frontend/web/lib/leaflet, loaded via
+            view/frontend/requirejs-config.js — no CDN <script src> at runtime). See README.md for
+            why this approach was chosen over a Google-Maps-style API-key integration.
+            The plain-HTML store list further below renders regardless of whether this JS runs,
+            so the page stays fully usable if a theme strips JS or a marker fails to place.
+        -->
+        <div id="tvt-storelocator-map"
+             class="tvt-storelocator__map"
+             data-zoom="<?= (int) $block->getDefaultZoom() ?>"
+             role="application"
+             aria-label="<?= $block->escapeHtmlAttr(__('Map of store locations')) ?>">
+        </div>
+
+        <ul class="tvt-storelocator__list">
+            <?php if ($stores->getSize() === 0): ?>
+                <li class="tvt-storelocator__empty">
+                    <?= $block->escapeHtml(__('No store locations are currently available.')) ?>
+                </li>
+            <?php endif; ?>
+            <?php foreach ($stores as $store): ?>
+                <li class="tvt-storelocator__item">
+                    <strong class="tvt-storelocator__name">
+                        <?= $block->escapeHtml((string) $store->getData('name')) ?>
+                    </strong>
+                    <address class="tvt-storelocator__address">
+                        <?= $block->escapeHtml((string) $store->getData('address')) ?><br/>
+                        <?= $block->escapeHtml((string) $store->getData('city')) ?>
+                    </address>
+                    <?php $phone = (string) $store->getData('phone'); ?>
+                    <?php if ($phone !== ''): ?>
+                        <div class="tvt-storelocator__phone"><?= $block->escapeHtml($phone) ?></div>
+                    <?php endif; ?>
+                    <?php $hours = (string) $store->getData('hours'); ?>
+                    <?php if ($hours !== ''): ?>
+                        <div class="tvt-storelocator__hours"><?= nl2br($block->escapeHtml($hours)) ?></div>
+                    <?php endif; ?>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    </div>
+</div>
+
+<!--
+    JSON_HEX_TAG-encoded in Block\StoreLocator::getStoresJson() — "<"/">" become </>,
+    so no store field can break out of this <script> tag. storelocator.js reads this via
+    JSON.parse(element.textContent), never innerHTML, and builds marker popups with textContent
+    (not innerHTML) — see that file for why.
+-->
+<script type="application/json" id="tvt-storelocator-data"><?= /* @noEscape */ $block->getStoresJson() ?></script>
+
+<script type="text/x-magento-init">
+    {
+        "#tvt-storelocator-map": {
+            "TVTCommerce_StoreLocator/js/storelocator": {
+                "dataElementId": "tvt-storelocator-data"
+            }
+        }
+    }
+</script>

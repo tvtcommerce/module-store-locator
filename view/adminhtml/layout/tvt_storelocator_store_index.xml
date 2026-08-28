@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="content">
+            <!--
+                No PHP container block needed here. The "Add New Store" button is declared
+                directly in the UI component (view/adminhtml/ui_component/tvt_storelocator_store_listing.xml
+                <settings><buttons>) — same modern pattern TVTCommerce_TopBar's Items grid uses.
+            -->
+            <uiComponent name="tvt_storelocator_store_listing"/>
+        </referenceContainer>
+    </body>
+</page>
